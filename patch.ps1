@@ -1,6 +1,30 @@
 ﻿param([ValidateSet('Install','Check','Restore')][string]$Mode='Check',
- [string]$Root='D:\软件\Traycer\resources')
+ [string]$Root)
 $ErrorActionPreference='Stop'
+if(!$Root){
+ $locations=@(
+  'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+ )
+ $installed=Get-ItemProperty -Path $locations -ErrorAction SilentlyContinue |
+  Where-Object {$_.DisplayName -eq 'Traycer' -and $_.InstallLocation} |
+  ForEach-Object {$_.InstallLocation}
+ $candidates=@($installed)+@(
+  "$env:LOCALAPPDATA\Programs\Traycer"
+  "$env:LOCALAPPDATA\Programs\traycer-clients-desktop"
+  "$env:ProgramFiles\Traycer"
+ )
+ foreach($path in $candidates){
+  if($path -and (Test-Path -LiteralPath (Join-Path $path 'Traycer.exe') -PathType Leaf) -and
+     (Test-Path -LiteralPath (Join-Path $path 'resources\renderer\index.html') -PathType Leaf)){
+   $Root=Join-Path $path 'resources'
+   break
+  }
+ }
+ if(!$Root){throw '未找到 Traycer 安装目录，请使用 -Root 指定 resources 目录。'}
+}
+Write-Host "安装目录 $Root"
 function Hash($file){(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
 $manifest=Get-Content "$PSScriptRoot\patch.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $backup=Join-Path $Root 'traycer-zh-backup-public-v4'

@@ -6,7 +6,7 @@
 
 1. [下载仓库 ZIP](https://github.com/zhang-li-Ran/traycer-zh-cn/archive/refs/heads/main.zip) 并完整解压。
 2. 退出 Traycer 桌面应用，包括系统托盘。
-3. 双击 `Check.cmd` 检查版本，再运行 `Install.cmd`。默认目录为 `D:\软件\Traycer\resources`。安装在其他位置时，请在解压目录打开 PowerShell，指定实际路径。
+3. 双击 `Check.cmd` 检查版本，再运行 `Install.cmd`。脚本优先读取 Windows 登记的 Traycer 安装位置，再检查 `%LOCALAPPDATA%\Programs\Traycer` 等常见安装目录。自动检测失败时，请在解压目录打开 PowerShell，指定实际路径。
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\patch.ps1 -Mode Install -Root "C:\实际安装目录\Traycer\resources"
